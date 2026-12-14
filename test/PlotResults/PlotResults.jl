@@ -17,10 +17,21 @@ function GetFileName(SC::Int, nb::Union{Int,String})
     return "$(ResUbi)LIRKHyp_SC$(SC)_$(nb).jld2"
 end
 
+function GetFileName(SC::Int)
+    return "$(ResUbi)LIRKHyp_SC$(SC).jld2"
+end
+
 function GetSolver(SC::Int, nb::Int)
     FileName    = GetFileName(SC, nb)
     return load(FileName, "solver")
 end
+
+
+function GetSolver(SC::Int)
+    FileName    = GetFileName(SC)
+    return load(FileName, "solver")
+end
+
 
 function GetVbles(SC::Int, nb::Int, vbles::Vector{String})
 
@@ -154,6 +165,147 @@ function GetVbles(SC::Int, nb::Int, vbles::Vector{String})
     
 end
 
+function GetVbles(SC::Int, vbles::Vector{String})
+
+    FileName    = GetFileName(SC)
+
+    #=
+    #Check convergence:
+    ConvFlag    = load(FileName, "ConvFlag")
+    if ConvFlag<=0
+    @warn "SC$(SC) did not converge"
+    end
+    =#
+
+    #Return variables:
+    nvbles      = length(vbles)
+    xout        = Vector{Any}(undef,nvbles)
+    solver      = load(FileName, "solver")
+    for ii=1:nvbles
+        vble    = vbles[ii]
+        if vble=="StudyCase"
+            xout[ii]    = load(FileName, "StudyCase")
+            elseif vble=="errL2L2"
+            xout[ii]    = load(FileName, "errL2L2")
+            elseif vble=="etaL2L2"
+            xout[ii]    = load(FileName, "etaL2L2")
+            elseif vble=="errLqv"
+            xout[ii]    = load(FileName, "errLqv")
+            elseif vble=="e_Lq"
+            xout[ii]    = load(FileName, "e_Lq")
+            elseif vble=="etaST"
+            xout[ii]    = solver.etaST
+            elseif vble=="errLinf_Leveque"
+            if solver.ProblemName!="Leveque"
+                error("Current problem is $(solver.ProblemName)")
+            end
+            umaxv       = load(FileName, "umaxv")
+            uminv       = load(FileName, "uminv")
+            #             xout[ii]    = max( maximum(umaxv)-1.0, 0.0-minimum(uminv) )
+            Nt          = length(umaxv)
+            xout[ii]    = max(abs(umaxv[Nt]-1.0), abs(uminv[Nt]-0))
+            elseif vble=="iST"
+            xout[ii]    = solver.etaST/load(FileName, "errL2L2")
+            elseif vble=="etaS_global"
+            etaS_global,    = _etaS_global(SC,nb)
+            xout[ii]        = etaS_global
+            elseif vble=="hmean"
+            hmean       = 2.0*sqrt(solver.Omega/solver.mesh.nElems/TrElem_Area)
+            xout[ii]    = hmean
+            elseif vble=="hp" #quotient h/p ~ sqrt(1/Ndof)
+            #             hmean       = 2.0*sqrt(solver.Omega/solver.mesh.nElems/TrElem_Area)
+            #             xout[ii]    = hmean/solver.FesOrder
+            #             xout[ii]    = (solver.fes.nDof)^(-1/2)
+            xout[ii]    = GetNDof(SC,nb)^(-1/2)
+            elseif vble=="tf"
+            xout[ii]    = solver.tf
+            elseif vble=="tCPU"
+            xout[ii]    = solver.tCPU
+            elseif vble=="memory"
+            xout[ii]    = filesize(FileName)
+            elseif vble=="FesOrder"
+            xout[ii]    = solver.FesOrder
+            elseif vble=="mesh"
+            xout[ii]    = solver.mesh
+            elseif vble=="nDof"
+            xout[ii]    = solver.fes.nDof
+            elseif vble=="NDOF"
+            xout[ii]    = GetNDof(SC, nb)
+            elseif vble=="nElems"
+            xout[ii]    = solver.mesh.nElems
+            elseif vble=="Deltat"
+            xout[ii]    = solver.t/solver.Nt
+            elseif vble=="CFLmax"
+            xout[ii]    = _CFL_max(SC,nb)
+            elseif vble=="CFLmax_corr"
+            @warn "deprecated"
+            xout[ii]    = _CFL_max_corr(SC,nb)
+            elseif vble=="SAType"
+            if solver.SpaceAdapt==false || solver.AMA_MaxIter==0
+                xout[ii]    = "no"
+                elseif solver.AMA_AnisoOrder==0
+                xout[ii]    = "IMA"
+            else
+                xout[ii]    = "AMA"
+            end
+            elseif vble=="TAType"
+            if solver.TimeAdapt
+                xout[ii]    = "yes"
+            else
+                xout[ii]    = "no"
+            end
+            elseif vble=="TolS_bool"
+            if solver.SpaceAdapt && solver.AMA_MaxIter>0
+                xout[ii]    = solver.TolS_max
+            else
+                xout[ii]    = NaN
+            end
+            elseif vble=="TolT_bool"
+            if solver.TimeAdapt
+                xout[ii]    = solver.TolT
+            else
+                xout[ii]    = NaN
+            end
+            elseif vble=="LS_mean"
+            RK          = RK_Coefficients(solver.RKMethod)
+            #             xout[ii]    = solver.LS_total/(solver.Nt*(RK.stages-1))
+            xout[ii]    = solver.LS_total/solver.Nt
+            elseif length(vble)>5 && vble[1:5]=="tmean"
+            xout[ii]    = getfield(solver, Symbol(string("t", vble[6:length(vble)])))/
+                solver.Nt
+            elseif length(vble)>6 && vble[1:6]=="%tmean"
+            xout[ii]    = 100*getfield(solver, Symbol(string("t", vble[7:length(vble)])))/
+                solver.tCPU
+            elseif vble=="Nt_rejected"
+            xout[ii]    = NtRejected(SC,nb)
+            elseif vble=="Nt_space_rejected"
+            xout[ii]    = NtSpaceRejected(SC,nb)
+            elseif length(vble)>8 && vble[1:8]=="errmass_"
+            errmassv    = GetMass(SC, nb)-GetMass(SC, 0)
+            II          = parse(Int, vble[9])
+            xout[ii]    = errmassv[II]
+            elseif vble=="Soliton_alpha"
+            xout[ii]    = load(FileName, "alpha")
+            elseif vble=="fnorms"
+            xout[ii]    = load(FileName, "fnorms")
+            elseif vble=="gnorms"
+            xout[ii]    = load(FileName, "gnorms")
+            elseif vble=="pnorms"
+            xout[ii]    = load(FileName, "pnorms")
+            elseif vble=="errs"
+            xout[ii]    = load(FileName, "errs")
+
+        else
+            xout[ii]    = getfield(solver, Symbol(vble))
+            #             xout[ii]    = load(FileName, vble)
+            #             error("Variable $(vble) not supported")
+        end
+    end
+
+    return xout
+
+end
+
 function GetString(vble::String)
     
     if vble=="errL2L2"
@@ -222,6 +374,40 @@ function GetVbles(SCvv::Vector{<:AbstractVector{Int}}, vbles::Vector{String}; nb
     
     return xout
     
+end
+
+function GetVbles(SCvv::Vector{<:AbstractVector{Int}}, vbles::Vector{String})
+
+    nSCvv       = length(SCvv)
+    nvbles      = length(vbles)
+
+    #Allocate:
+    xout            = Vector{Vector{Vector{Float64}}}(undef,nvbles)  #vbles * nSCvv * nSCv
+    for ivar=1:nvbles
+        xout[ivar]  = Vector{Vector{Float64}}(undef,nSCvv)
+    end
+
+    #Loop SCvv:
+    for ii=1:nSCvv
+
+        SCv     = SCvv[ii]
+        nSCv    = length(SCv)
+        for ivar=1:nvbles
+            xout[ivar][ii]  = zeros(nSCv)
+        end
+
+        #Loop SCv:
+        for jj=1:nSCv
+            aux     = GetVbles(SCv[jj], vbles)
+            for ivar=1:nvbles
+                xout[ivar][ii][jj]  = aux[ivar]
+            end
+        end
+
+    end
+
+    return xout
+
 end
 
 function ExpOrderConv(xvv::Vector{Vector{Float64}}, yvv::Vector{Vector{Float64}})
