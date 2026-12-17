@@ -6,27 +6,27 @@ function fcResPlot(StudyCase::String; SaveFig::Bool=false, w::Float64=8.1, h::Fl
 
     SCvv1   =   NaN
 
-    if StudyCase == "em20" #epsilon=1e-4, m=20
+    if StudyCase == "em20" #u0=0.3, m=20
 
         SCvv1   =   [[7101,7104,7107,7110]]
 
-    elseif StudyCase == "em100" #epsilon=1e-4, m=100
+    elseif StudyCase == "em100" #u0=0.3, m=100
 
         SCvv1   =   [[7102,7105,7108,7111]]
 
-    elseif StudyCase == "em400" #epsilon=1e-4, m=400
+    elseif StudyCase == "em600" #u0=0.3, m=600
 
         SCvv1   =   [[7103,7106,7109,7112]]
 
-    elseif StudyCase == "fm20" #epsilon=1e+2, m=20
+    elseif StudyCase == "fm20" #u0=0.75, m=20
 
         SCvv1   =   [[7201,7204,7207,7210]]
 
-    elseif StudyCase == "fm100" #epsilon=1e+2, m=100
+    elseif StudyCase == "fm100" #u0=0.75, m=100
 
         SCvv1   =   [[7202,7205,7208,7211]]
 
-    elseif StudyCase == "fm400" #epsilon=1e+2, m=400
+    elseif StudyCase == "fm600" #u0=0.75, m=600
 
         SCvv1   =   [[7203,7206,7209,7212]]
 
@@ -75,7 +75,8 @@ function fcResPlot(StudyCase::String; SaveFig::Bool=false, w::Float64=8.1, h::Fl
             end
         end
         ylabel(latexstring("\\Vert\\mathbf{f}^k\\Vert"))
-        ylim(1e-14, 1e10)
+#         ylim(1e-14, 1e10)
+        ylim(1e-14, 1e0)
         xlabel(latexstring("k"))
         tick_params(axis="both", which="both", labelsize=7.0)
         grid("on")
@@ -105,27 +106,27 @@ function gcResPlot(StudyCase::String; SaveFig::Bool=false, w::Float64=8.1, h::Fl
 
     SCvv1   =   NaN
 
-    if StudyCase == "em20" #epsilon=1e-4, m=20
+    if StudyCase == "em20" #u0=0.3, m=20
 
         SCvv1   =   [[7101,7104,7107,7110]]
 
-    elseif StudyCase == "em100" #epsilon=1e-4, m=100
+    elseif StudyCase == "em100" #u0=0.3, m=100
 
         SCvv1   =   [[7102,7105,7108,7111]]
 
-    elseif StudyCase == "em400" #epsilon=1e-4, m=400
+    elseif StudyCase == "em600" #u0=0.3, m=600
 
         SCvv1   =   [[7103,7106,7109,7112]]
 
-    elseif StudyCase == "fm20" #epsilon=1e+2, m=20
+    elseif StudyCase == "fm20" #u0=0.75, m=20
 
         SCvv1   =   [[7201,7204,7207,7210]]
 
-    elseif StudyCase == "fm100" #epsilon=1e+2, m=100
+    elseif StudyCase == "fm100" #u0=0.75, m=100
 
         SCvv1   =   [[7202,7205,7208,7211]]
 
-    elseif StudyCase == "fm400" #epsilon=1e+2, m=400
+    elseif StudyCase == "fm600" #u0=0.75, m=600
 
         SCvv1   =   [[7203,7206,7209,7212]]
 
@@ -173,7 +174,8 @@ function gcResPlot(StudyCase::String; SaveFig::Bool=false, w::Float64=8.1, h::Fl
             end
         end
         ylabel(latexstring("\\Vert\\mathbf{g}^k\\Vert"))
-        ylim(1e-14, 1e10)
+#         ylim(1e-14, 1e10)
+        ylim(1e-14, 1e0)
         xlabel(latexstring("k"))
         tick_params(axis="both", which="both", labelsize=7.0)
         grid("on")
@@ -202,29 +204,30 @@ function errscPlot(StudyCase::String; SaveFig::Bool=false, w::Float64=8.1, h::Fl
 
     SCvv1   =   NaN
 
-    if StudyCase == "em20" #epsilon=1e-4, m=20
+    if StudyCase == "em20" #u0=0.3, m=20
 
         SCvv1   =   [[7101,7104,7107,7110]]
 
-    elseif StudyCase == "em100" #epsilon=1e-4, m=100
+    elseif StudyCase == "em100" #u0=0.3, m=100
 
         SCvv1   =   [[7102,7105,7108,7111]]
 
-    elseif StudyCase == "em400" #epsilon=1e-4, m=400
+    elseif StudyCase == "em600" #u0=0.3, m=600
 
         SCvv1   =   [[7103,7106,7109,7112]]
 
-    elseif StudyCase == "fm20" #epsilon=1e+2, m=20
+    elseif StudyCase == "fm20" #u0=0.75, m=20
 
         SCvv1   =   [[7201,7204,7207,7210]]
 
-    elseif StudyCase == "fm100" #epsilon=1e+2, m=100
+    elseif StudyCase == "fm100" #u0=0.75, m=100
 
         SCvv1   =   [[7202,7205,7208,7211]]
 
-    elseif StudyCase == "fm400" #epsilon=1e+2, m=400
+    elseif StudyCase == "fm600" #u0=0.75, m=600
 
         SCvv1   =   [[7203,7206,7209,7212]]
+
     else
 
         println("The case ", StudyCase, " does not exist.")
@@ -269,7 +272,8 @@ function errscPlot(StudyCase::String; SaveFig::Bool=false, w::Float64=8.1, h::Fl
         end
     end
     ylabel(latexstring("\\Vert \\mathbf{x}-\\mathbf{x^{ex}} \\Vert"))
-    ylim(1e-14, 1e10)
+#     ylim(1e-14, 1e10)
+    ylim(1e-14, 1e0)
     xlabel(latexstring("k"))
     tick_params(axis="both", which="both", labelsize=7.0)
     grid("on")

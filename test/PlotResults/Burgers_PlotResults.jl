@@ -48,8 +48,8 @@ function fbResPlot(StudyCase::String; SaveFig::Bool=false, w::Float64=8.1, h::Fl
 
     elseif StudyCase == "dm20" #epsilon=1e+2, m=20
 
-#         SCvv1   =   [[6301,6304,6307,6310]]
-        SCvv1   =   [[6301]]
+        SCvv1   =   [[6301,6304,6307,6310]]
+#         SCvv1   =   [[6301]]
 
     elseif StudyCase == "dm100" #epsilon=1e+2, m=100
 
@@ -104,7 +104,8 @@ function fbResPlot(StudyCase::String; SaveFig::Bool=false, w::Float64=8.1, h::Fl
             end
         end
         ylabel(latexstring("\\Vert\\mathbf{f}^k\\Vert"))
-        ylim(1e-14, 1e10)
+        ylim(1e-16, 1e0)
+#     ylim(1e-14, 1e10)
         xlabel(latexstring("k"))
         tick_params(axis="both", which="both", labelsize=7.0)
         grid("on")
@@ -358,7 +359,8 @@ function errsbPlot(StudyCase::String; SaveFig::Bool=false, w::Float64=8.1, h::Fl
         end
     end
     ylabel(latexstring("\\Vert \\mathbf{x}-\\mathbf{x^{ex}} \\Vert"))
-    ylim(1e-14, 1e10)
+#     ylim(1e-14, 1e10)
+    ylim(1e-14, 1e0)
     xlabel(latexstring("k"))
     tick_params(axis="both", which="both", labelsize=7.0)
     grid("on")
